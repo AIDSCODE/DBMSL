@@ -1,0 +1,276 @@
+mysql> show databases;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| sys                |
++--------------------+
+4 rows in set (0.097 sec)
+
+mysql> create database collegedb;
+Query OK, 1 row affected (0.372 sec)
+
+mysql> use collegedb;
+Database changed
+mysql> CREATE TABLE Student (
+    ->     StudentID INT PRIMARY KEY AUTO_INCREMENT,
+    ->     Name VARCHAR(100),
+    ->     Email VARCHAR(100) UNIQUE,
+    ->     Age INT,
+    ->     Address VARCHAR(255)
+    -> );
+Query OK, 0 rows affected (0.407 sec)
+
+mysql> desc Student;
++-----------+--------------+------+-----+---------+----------------+
+| Field     | Type         | Null | Key | Default | Extra          |
++-----------+--------------+------+-----+---------+----------------+
+| StudentID | int          | NO   | PRI | NULL    | auto_increment |
+| Name      | varchar(100) | YES  |     | NULL    |                |
+| Email     | varchar(100) | YES  | UNI | NULL    |                |
+| Age       | int          | YES  |     | NULL    |                |
+| Address   | varchar(255) | YES  |     | NULL    |                |
++-----------+--------------+------+-----+---------+----------------+
+5 rows in set (0.047 sec)
+
+mysql> CREATE TABLE Instructor (
+    ->     InstructorID INT PRIMARY KEY AUTO_INCREMENT,
+    ->     Name VARCHAR(100),
+    ->     Email VARCHAR(100) UNIQUE,
+    ->     Department VARCHAR(100)
+    -> );
+Query OK, 0 rows affected (0.550 sec)
+
+mysql> desc Instructor;
++--------------+--------------+------+-----+---------+----------------+
+| Field        | Type         | Null | Key | Default | Extra          |
++--------------+--------------+------+-----+---------+----------------+
+| InstructorID | int          | NO   | PRI | NULL    | auto_increment |
+| Name         | varchar(100) | YES  |     | NULL    |                |
+| Email        | varchar(100) | YES  | UNI | NULL    |                |
+| Department   | varchar(100) | YES  |     | NULL    |                |
++--------------+--------------+------+-----+---------+----------------+
+4 rows in set (0.028 sec)
+
+mysql> CREATE TABLE Course (
+    ->     CourseID INT PRIMARY KEY AUTO_INCREMENT,
+    ->     CourseName VARCHAR(100),
+    ->     Credits INT,
+    ->     InstructorID INT,
+    ->     FOREIGN KEY (InstructorID) REFERENCES Instructor(InstructorID)
+    -> );
+Query OK, 0 rows affected (0.790 sec)
+
+mysql> desc Course;
++--------------+--------------+------+-----+---------+----------------+
+| Field        | Type         | Null | Key | Default | Extra          |
++--------------+--------------+------+-----+---------+----------------+
+| CourseID     | int          | NO   | PRI | NULL    | auto_increment |
+| CourseName   | varchar(100) | YES  |     | NULL    |                |
+| Credits      | int          | YES  |     | NULL    |                |
+| InstructorID | int          | YES  | MUL | NULL    |                |
++--------------+--------------+------+-----+---------+----------------+
+4 rows in set (0.031 sec)
+
+mysql> CREATE TABLE Enrollment (
+    ->     EnrollmentID INT PRIMARY KEY AUTO_INCREMENT,
+    ->     StudentID INT,
+    ->     CourseID INT,
+    ->     EnrollmentDate DATE,
+    ->     FOREIGN KEY (StudentID) REFERENCES Student(StudentID),
+    ->     FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+    -> );
+Query OK, 0 rows affected (0.670 sec)
+
+mysql> desc Enrollment;
++----------------+------+------+-----+---------+----------------+
+| Field          | Type | Null | Key | Default | Extra          |
++----------------+------+------+-----+---------+----------------+
+| EnrollmentID   | int  | NO   | PRI | NULL    | auto_increment |
+| StudentID      | int  | YES  | MUL | NULL    |                |
+| CourseID       | int  | YES  | MUL | NULL    |                |
+| EnrollmentDate | date | YES  |     | NULL    |                |
++----------------+------+------+-----+---------+----------------+
+4 rows in set (0.037 sec)
+
+mysql> INSERT INTO Instructor (Name, Email, Department) VALUES
+    -> ('Dr. Sharma', 'sharma@gmail.com', 'Computer Science'),
+    -> ('Dr. Patil', 'patil@gmail.com', 'IT'),
+    -> ('Dr. Mehta', 'mehta@gmail.com', 'Electronics');
+Query OK, 3 rows affected (0.615 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> select * from Instructor;
++--------------+------------+------------------+------------------+
+| InstructorID | Name       | Email            | Department       |
++--------------+------------+------------------+------------------+
+|            1 | Dr. Sharma | sharma@gmail.com | Computer Science |
+|            2 | Dr. Patil  | patil@gmail.com  | IT               |
+|            3 | Dr. Mehta  | mehta@gmail.com  | Electronics      |
++--------------+------------+------------------+------------------+
+3 rows in set (0.025 sec)
+
+mysql> INSERT INTO Student (Name, Email, Age, Address) VALUES
+    -> ('Rahul', 'rahul@gmail.com', 20, 'Pune'),
+    -> ('Sneha', 'sneha@gmail.com', 21, 'Mumbai'),
+    -> ('Amit', 'amit@gmail.com', 22, 'Nashik');
+Query OK, 3 rows affected (0.309 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> select * from Student;
++-----------+-------+-----------------+------+---------+
+| StudentID | Name  | Email           | Age  | Address |
++-----------+-------+-----------------+------+---------+
+|         1 | Rahul | rahul@gmail.com |   20 | Pune    |
+|         2 | Sneha | sneha@gmail.com |   21 | Mumbai  |
+|         3 | Amit  | amit@gmail.com  |   22 | Nashik  |
++-----------+-------+-----------------+------+---------+
+3 rows in set (0.015 sec)
+
+mysql> INSERT INTO Course (CourseName, Credits, InstructorID) VALUES
+    -> ('Database Systems', 4, 1),
+    -> ('Operating System', 3, 2),
+    -> ('Data Structures', 4, 1);
+Query OK, 3 rows affected (0.111 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> select * from Course;
++----------+------------------+---------+--------------+
+| CourseID | CourseName       | Credits | InstructorID |
++----------+------------------+---------+--------------+
+|        1 | Database Systems |       4 |            1 |
+|        2 | Operating System |       3 |            2 |
+|        3 | Data Structures  |       4 |            1 |
++----------+------------------+---------+--------------+
+3 rows in set (0.027 sec)
+
+mysql> INSERT INTO Enrollment (StudentID, CourseID, EnrollmentDate) VALUES
+    -> (1, 1, '2026-05-01'),
+    -> (1, 2, '2026-05-02'),
+    -> (2, 1, '2026-05-03'),
+    -> (3, 3, '2026-05-04');
+Query OK, 4 rows affected (0.289 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> select * from Enrollment;
++--------------+-----------+----------+----------------+
+| EnrollmentID | StudentID | CourseID | EnrollmentDate |
++--------------+-----------+----------+----------------+
+|            1 |         1 |        1 | 2026-05-01     |
+|            2 |         1 |        2 | 2026-05-02     |
+|            3 |         2 |        1 | 2026-05-03     |
+|            4 |         3 |        3 | 2026-05-04     |
++--------------+-----------+----------+----------------+
+4 rows in set (0.034 sec)
+
+mysql> SELECT s.Name, c.CourseName, e.EnrollmentDate
+    -> FROM Enrollment e
+    -> JOIN Student s ON e.StudentID = s.StudentID
+    -> JOIN Course c ON e.CourseID = c.CourseID;
++-------+------------------+----------------+
+| Name  | CourseName       | EnrollmentDate |
++-------+------------------+----------------+
+| Rahul | Database Systems | 2026-05-01     |
+| Rahul | Operating System | 2026-05-02     |
+| Sneha | Database Systems | 2026-05-03     |
+| Amit  | Data Structures  | 2026-05-04     |
++-------+------------------+----------------+
+4 rows in set (0.017 sec)
+
+mysql> UPDATE Student
+    -> SET Address = 'Nagpur'
+    -> WHERE StudentID = 1;
+Query OK, 1 row affected (0.418 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from Student;
++-----------+-------+-----------------+------+---------+
+| StudentID | Name  | Email           | Age  | Address |
++-----------+-------+-----------------+------+---------+
+|         1 | Rahul | rahul@gmail.com |   20 | Nagpur  |
+|         2 | Sneha | sneha@gmail.com |   21 | Mumbai  |
+|         3 | Amit  | amit@gmail.com  |   22 | Nashik  |
++-----------+-------+-----------------+------+---------+
+3 rows in set (0.239 sec)
+
+mysql> DELETE FROM Enrollment
+    -> WHERE EnrollmentID = 2;
+Query OK, 1 row affected (0.065 sec)
+
+mysql> select * from Enrollment;
++--------------+-----------+----------+----------------+
+| EnrollmentID | StudentID | CourseID | EnrollmentDate |
++--------------+-----------+----------+----------------+
+|            1 |         1 |        1 | 2026-05-01     |
+|            3 |         2 |        1 | 2026-05-03     |
+|            4 |         3 |        3 | 2026-05-04     |
++--------------+-----------+----------+----------------+
+3 rows in set (0.012 sec)
+
+mysql> ALTER TABLE Student
+    -> ADD Phone VARCHAR(15);
+Query OK, 0 rows affected (0.453 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> select * from student;
++-----------+-------+-----------------+------+---------+-------+
+| StudentID | Name  | Email           | Age  | Address | Phone |
++-----------+-------+-----------------+------+---------+-------+
+|         1 | Rahul | rahul@gmail.com |   20 | Nagpur  | NULL  |
+|         2 | Sneha | sneha@gmail.com |   21 | Mumbai  | NULL  |
+|         3 | Amit  | amit@gmail.com  |   22 | Nashik  | NULL  |
++-----------+-------+-----------------+------+---------+-------+
+3 rows in set (0.015 sec)
+
+mysql> ALTER TABLE Student
+    -> MODIFY Name VARCHAR(150);
+Query OK, 0 rows affected (0.446 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> select * from student;
++-----------+-------+-----------------+------+---------+-------+
+| StudentID | Name  | Email           | Age  | Address | Phone |
++-----------+-------+-----------------+------+---------+-------+
+|         1 | Rahul | rahul@gmail.com |   20 | Nagpur  | NULL  |
+|         2 | Sneha | sneha@gmail.com |   21 | Mumbai  | NULL  |
+|         3 | Amit  | amit@gmail.com  |   22 | Nashik  | NULL  |
++-----------+-------+-----------------+------+---------+-------+
+3 rows in set (0.239 sec)
+
+mysql> ALTER TABLE Student
+    -> DROP COLUMN Phone;
+Query OK, 0 rows affected (0.328 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> select * from student;
++-----------+-------+-----------------+------+---------+
+| StudentID | Name  | Email           | Age  | Address |
++-----------+-------+-----------------+------+---------+
+|         1 | Rahul | rahul@gmail.com |   20 | Nagpur  |
+|         2 | Sneha | sneha@gmail.com |   21 | Mumbai  |
+|         3 | Amit  | amit@gmail.com  |   22 | Nashik  |
++-----------+-------+-----------------+------+---------+
+3 rows in set (0.011 sec)
+
+mysql> TRUNCATE TABLE Enrollment;
+Query OK, 0 rows affected (0.598 sec)
+
+mysql> select * from Enrollment;
+Empty set (0.032 sec)
+
+mysql> DROP TABLE Enrollment;
+Query OK, 0 rows affected (0.318 sec)
+
+mysql> show tables;
++---------------------+
+| Tables_in_collegedb |
++---------------------+
+| course              |
+| instructor          |
+| student             |
++---------------------+
+3 rows in set (0.523 sec)
+
+

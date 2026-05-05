@@ -1,0 +1,84 @@
+-- Create Database
+CREATE DATABASE salesmanagementsystem;
+USE salesmanagementsystem;
+
+--------------------------------------------------
+
+-- Create Tables
+CREATE TABLE customers (
+    cust_id INT PRIMARY KEY,
+    cust_name VARCHAR(50)
+);
+
+CREATE TABLE products (
+    prod_id INT PRIMARY KEY,
+    prod_name VARCHAR(50),
+    price DECIMAL(10,2)
+);
+
+CREATE TABLE sales (
+    sale_id INT PRIMARY KEY,
+    cust_id INT,
+    prod_id INT,
+    quantity INT,
+    sale_date DATE,
+    FOREIGN KEY (cust_id) REFERENCES customers(cust_id),
+    FOREIGN KEY (prod_id) REFERENCES products(prod_id)
+);
+
+--------------------------------------------------
+
+-- Insert Sample Data
+INSERT INTO customers VALUES
+(1, 'Ojasvi'),
+(2, 'Tanvi');
+
+INSERT INTO products VALUES
+(101, 'Laptop', 50000),
+(102, 'Mobile', 20000);
+
+--------------------------------------------------
+
+-- Stored Procedure to Add Data
+DELIMITER //
+
+CREATE PROCEDURE add_sale(
+    IN p_sale_id INT,
+    IN p_cust_id INT,
+    IN p_prod_id INT,
+    IN p_quantity INT
+)
+BEGIN
+    INSERT INTO sales
+    VALUES (p_sale_id, p_cust_id, p_prod_id, p_quantity, CURDATE());
+END //
+
+DELIMITER ;
+
+-- Call Procedure
+CALL add_sale(1, 1, 101, 1);
+CALL add_sale(2, 2, 102, 2);
+
+--------------------------------------------------
+
+-- Stored Function to Calculate Total Sales
+DELIMITER //
+
+CREATE FUNCTION get_total_sales()
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    DECLARE total DECIMAL(10,2);
+
+    SELECT SUM(s.quantity * p.price)
+    INTO total
+    FROM sales s
+    JOIN products p ON s.prod_id = p.prod_id;
+
+    RETURN IFNULL(total, 0);
+END //
+
+DELIMITER ;
+
+-- Call Function
+SELECT get_total_sales() AS total_sales;

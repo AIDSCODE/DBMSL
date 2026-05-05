@@ -1,0 +1,140 @@
+-- =========================================
+-- PRACTICAL: Triggers and Cursors
+-- =========================================
+
+-- 1. CREATE DATABASE
+CREATE DATABASE IF NOT EXISTS studmanagementsystem;
+USE studmanagementsystem;
+
+-- 2. CREATE TABLES
+CREATE TABLE IF NOT EXISTS employees (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(50),
+    department VARCHAR(30),
+    salary DECIMAL(10,2)
+);
+
+CREATE TABLE IF NOT EXISTS employee_audit (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    emp_id INT,
+    emp_name VARCHAR(50),
+    action_type VARCHAR(20),
+    old_salary DECIMAL(10,2),
+    new_salary DECIMAL(10,2),
+    action_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. INSERT DATA
+INSERT INTO employees VALUES
+(1, 'Ojasvi', 'IT', 30000),
+(2, 'Omkar', 'HR', 25000),
+(3, 'Snehal', 'IT', 35000),
+(4, 'Anjali', 'Finance', 28000),
+(5, 'Raj', 'IT', 40000);
+
+-- VIEW DATA
+SELECT * FROM employees;
+
+-- =========================================
+-- 4. TRIGGERS
+-- =========================================
+
+DELIMITER //
+
+-- INSERT TRIGGER
+CREATE TRIGGER trg_employee_insert
+AFTER INSERT ON employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO employee_audit(emp_id, emp_name, action_type, old_salary, new_salary)
+    VALUES (NEW.emp_id, NEW.emp_name, 'INSERT', NULL, NEW.salary);
+END //
+
+-- UPDATE TRIGGER
+CREATE TRIGGER trg_employee_update
+AFTER UPDATE ON employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO employee_audit(emp_id, emp_name, action_type, old_salary, new_salary)
+    VALUES (NEW.emp_id, NEW.emp_name, 'UPDATE', OLD.salary, NEW.salary);
+END //
+
+-- DELETE TRIGGER
+CREATE TRIGGER trg_employee_delete
+AFTER DELETE ON employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO employee_audit(emp_id, emp_name, action_type, old_salary, new_salary)
+    VALUES (OLD.emp_id, OLD.emp_name, 'DELETE', OLD.salary, NULL);
+END //
+
+DELIMITER ;
+
+-- =========================================
+-- 5. TEST TRIGGERS
+-- =========================================
+
+-- INSERT
+INSERT INTO employees VALUES (6, 'Sahil', 'IT', 32000);
+
+-- UPDATE
+UPDATE employees
+SET salary = 45000
+WHERE emp_id = 5;
+
+-- DELETE
+DELETE FROM employees
+WHERE emp_id = 4;
+
+-- VIEW AUDIT TABLE
+SELECT * FROM employee_audit;
+
+-- =========================================
+-- 6. CURSOR (PROCEDURE)
+-- =========================================
+
+DELIMITER //
+
+CREATE PROCEDURE increase_it_salary()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_id INT;
+    DECLARE v_salary DECIMAL(10,2);
+
+    DECLARE emp_cursor CURSOR FOR
+    SELECT emp_id, salary FROM employees
+    WHERE department = 'IT';
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN emp_cursor;
+
+    read_loop: LOOP
+        FETCH emp_cursor INTO v_id, v_salary;
+
+        IF done = 1 THEN
+            LEAVE read_loop;
+        END IF;
+
+        UPDATE employees
+        SET salary = v_salary + (v_salary * 0.10)
+        WHERE emp_id = v_id;
+
+    END LOOP;
+
+    CLOSE emp_cursor;
+END //
+
+DELIMITER ;
+
+-- =========================================
+-- 7. EXECUTE PROCEDURE
+-- =========================================
+
+CALL increase_it_salary();
+
+-- FINAL OUTPUT
+SELECT * FROM employees;
+
+-- CHECK AUDIT AGAIN
+SELECT * FROM employee_audit;

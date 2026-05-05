@@ -1,0 +1,139 @@
+-- Create Database
+CREATE DATABASE studmanagementsystem;
+USE studmanagementsystem;
+
+--------------------------------------------------
+
+-- Create Tables
+
+CREATE TABLE students(
+    stud_ID INT PRIMARY KEY,
+    name VARCHAR(100),
+    age INT
+);
+
+CREATE TABLE instructors(
+    instructor_ID INT PRIMARY KEY,
+    instructor_name VARCHAR(100),
+    department VARCHAR(100)
+);
+
+CREATE TABLE course(
+    course_ID INT PRIMARY KEY,
+    course_name VARCHAR(100),
+    instructor_ID INT,
+    FOREIGN KEY(instructor_ID) REFERENCES instructors(instructor_ID)
+);
+
+CREATE TABLE enrollment(
+    enroll_ID INT PRIMARY KEY,
+    stud_ID INT,
+    course_ID INT,
+    FOREIGN KEY(stud_ID) REFERENCES students(stud_ID),
+    FOREIGN KEY(course_ID) REFERENCES course(course_ID)
+);
+
+--------------------------------------------------
+
+-- Insert Data
+
+INSERT INTO students VALUES
+(1,'Anjali',19),
+(2,'Sanika',20),
+(3,'Ojasvi',19),
+(4,'Tanvi',19),
+(5,'Tanishka',19),
+(6,'Tanuja',18),
+(7,'Bhavana',19),
+(8,'Rutuja',20);
+
+INSERT INTO instructors VALUES
+(1,'Dr. Sharma','Computer Science'),
+(2,'Prof. Mehta','Mathematics'),
+(3,'Dr. Kulkarni','Physics'),
+(4,'Prof. Iyer','Chemistry'),
+(5,'Dr. Joshi','English');
+
+INSERT INTO course VALUES
+(101,'Database Systems',1),
+(102,'Calculus',2),
+(303,'Physics I',3),
+(404,'Organic Chemistry',4),
+(505,'English Literature',5);
+
+INSERT INTO enrollment VALUES
+(1,1,101),
+(2,1,102),
+(3,2,101),
+(4,2,303),
+(5,3,102),
+(6,4,404),
+(7,5,101),
+(8,6,505),
+(9,7,303),
+(10,8,102);
+
+--------------------------------------------------
+
+-- VIEWS
+
+-- Student View
+CREATE VIEW students_view AS
+SELECT stud_ID, name, age FROM students;
+
+-- Course + Instructor View
+CREATE VIEW course_view AS
+SELECT c.course_ID, c.course_name, i.instructor_name
+FROM course c
+JOIN instructors i ON c.instructor_ID = i.instructor_ID;
+
+-- Enrollment Report View
+CREATE VIEW enrollment_view AS
+SELECT s.name, c.course_name
+FROM enrollment e
+JOIN students s ON e.stud_ID = s.stud_ID
+JOIN course c ON e.course_ID = c.course_ID;
+
+--------------------------------------------------
+
+-- VIEW OPERATIONS
+
+-- Select
+SELECT * FROM students_view;
+SELECT * FROM course_view;
+SELECT * FROM enrollment_view;
+
+-- Update using view
+UPDATE students_view
+SET age = 21
+WHERE stud_ID = 2;
+
+-- Delete using view
+DELETE FROM students_view
+WHERE stud_ID = 8;
+
+--------------------------------------------------
+
+-- INDEXING
+
+-- Create Index
+CREATE INDEX idx_name ON students(name);
+CREATE INDEX idx_course ON course(course_name);
+
+-- Show Index
+SHOW INDEX FROM students;
+
+--------------------------------------------------
+
+-- QUERY OPTIMIZATION
+
+-- Search using index
+SELECT * FROM students WHERE name = 'Anjali';
+
+-- Explain query
+EXPLAIN SELECT * FROM students WHERE name = 'Anjali';
+
+--------------------------------------------------
+
+-- Drop View
+DROP VIEW students_view;

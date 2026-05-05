@@ -1,0 +1,320 @@
+Microsoft Windows [Version 10.0.26200.7623]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\AIDS>mysql --version
+mysql  Ver 9.3.0 for Win64 on x86_64 (MySQL Community Server - GPL)
+
+C:\Users\AIDS>mysql -u root -p
+Enter password: *****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 12
+Server version: 9.3.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+
+-----------------------------
+CREATE DATABASE
+-----------------------------
+
+mysql> use database studmanagementsystem;
+Query OK, 1 row affected
+
+CREATE TABLE customers (
+    cust_id INT PRIMARY KEY,
+    cust_name VARCHAR(50)
+);
+
+Query OK, 0 rows affected
+
+CREATE TABLE products (
+    prod_id INT PRIMARY KEY,
+    prod_name VARCHAR(50),
+    price DECIMAL(10,2)
+);
+
+Query OK, 0 rows affected
+
+CREATE TABLE sales (
+    sale_id INT PRIMARY KEY,
+    cust_id INT,
+    prod_id INT,
+    quantity INT,
+    sale_date DATE,
+    FOREIGN KEY (cust_id) REFERENCES customers(cust_id),
+    FOREIGN KEY (prod_id) REFERENCES products(prod_id)
+);
+
+Query OK, 0 rows affected
+
+INSERT INTO customers VALUES
+(1, 'Ojasvi'),
+(2, 'Tanvi'),
+(3, 'Snehal'),
+(4, 'Anjali'),
+(5, 'Raj');
+
+Query OK, 5 rows affected
+
+INSERT INTO products VALUES
+(101, 'Laptop', 50000),
+(102, 'Mobile', 20000),
+(103, 'Tablet', 30000);
+
+Query OK, 3 rows affected
+
+SELECT * FROM customers;
+
++---------+-----------+
+| cust_id | cust_name |
++---------+-----------+
+|    1    | Ojasvi    |
+|    2    | tanvi     |
+|    3    | Snehal    |
+|    4    | Anjali    |
+|    5    | Raj       |
++---------+-----------+
+
+SELECT * FROM products;
+
++---------+-----------+----------+
+| prod_id | prod_name | price    |
++---------+-----------+----------+
+|   101   | Laptop    | 50000.00 |
+|   102   | Mobile    | 20000.00 |
+|   103   | Tablet    | 30000.00 |
++---------+-----------+----------+
+
+DELIMITER //
+
+CREATE PROCEDURE add_sale(
+    IN p_sale_id INT,
+    IN p_cust_id INT,
+    IN p_prod_id INT,
+    IN p_quantity INT
+)
+BEGIN
+    INSERT INTO sales VALUES
+    (p_sale_id, p_cust_id, p_prod_id, p_quantity, CURDATE());
+END //
+
+DELIMITER ;
+
+Query OK, 0 rows affected
+
+CALL add_sale(1, 1, 101, 1);
+CALL add_sale(2, 2, 102, 2);
+CALL add_sale(3, 3, 103, 1);
+CALL add_sale(4, 4, 102, 3);
+CALL add_sale(5, 5, 101, 2);
+
+Query OK, 1 row affected
+Query OK, 1 row affected
+Query OK, 1 row affected
+Query OK, 1 row affected
+Query OK, 1 row affected
+
+SELECT * FROM sales;
+
++---------+---------+---------+----------+------------+
+| sale_id | cust_id | prod_id | quantity | sale_date  |
++---------+---------+---------+----------+------------+
+|    1    |    1    |   101   |    1     | 2026-04-28 |
+|    2    |    2    |   102   |    2     | 2026-04-28 |
+|    3    |    3    |   103   |    1     | 2026-04-28 |
+|    4    |    4    |   102   |    3     | 2026-04-28 |
+|    5    |    5    |   101   |    2     | 2026-04-28 |
++---------+---------+---------+----------+------------+
+
+DELIMITER //
+
+CREATE FUNCTION get_total_sales()
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    DECLARE total DECIMAL(10,2);
+
+    SELECT SUM(s.quantity * p.price)
+    INTO total
+    FROM sales s
+    JOIN products p ON s.prod_id = p.prod_id;
+
+    RETURN IFNULL(total, 0);
+END //
+
+DELIMITER ;
+
+Query OK, 0 rows affected
+
+SELECT get_total_sales() AS total_sales;
+
++-------------+
+| total_sales |
++-------------+
+|  280000.00  |
++-------------+
+
+DELIMITER //
+
+CREATE FUNCTION get_customer_sales(p_cust_id INT)
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    DECLARE total DECIMAL(10,2);
+
+    SELECT SUM(s.quantity * p.price)
+    INTO total
+    FROM sales s
+    JOIN products p ON s.prod_id = p.prod_id
+    WHERE s.cust_id = p_cust_id;
+
+    RETURN IFNULL(total, 0);
+END //
+
+DELIMITER ;
+
+SELECT cust_name, get_customer_sales(cust_id) AS total
+FROM customers;
+
++-----------+----------+
+| cust_name | total    |
++-----------+----------+
+| Ojasvi    |  50000.00|
+| tanvi     |  40000.00|
+| Snehal    |  30000.00|
+| Anjali    |  60000.00|
+| Raj       | 100000.00|
++-----------+----------+
+
+UPDATE sales SET quantity = 4 WHERE sale_id = 2;
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1
+
+DELETE FROM sales WHERE sale_id = 3;
+
+Query OK, 1 row affected
+
+SELECT * FROM sales;
+
++---------+---------+---------+----------+------------+
+| sale_id | cust_id | prod_id | quantity | sale_date  |
++---------+---------+---------+----------+------------+
+|    1    |    1    |   101   |    1     | 2026-04-28 |
+|    2    |    2    |   102   |    4     | 2026-04-28 |
+|    4    |    4    |   102   |    3     | 2026-04-28 |
+|    5    |    5    |   101   |    2     | 2026-04-28 |
++---------+---------+---------+----------+------------+
+
+SELECT 
+    s.sale_id,
+    c.cust_name,
+    p.prod_name,
+    s.quantity,
+    p.price,
+    (s.quantity * p.price) AS total_amount
+FROM sales s
+JOIN customers c ON s.cust_id = c.cust_id
+JOIN products p ON s.prod_id = p.prod_id;
+
++---------+-----------+-----------+----------+----------+--------------+
+| sale_id | cust_name | prod_name | quantity | price    | total_amount |
++---------+-----------+-----------+----------+----------+--------------+
+|    1    | Ojasvi    | Laptop    |    1     | 50000.00 |   50000.00   |
+|    2    | tanvi     | Mobile    |    4     | 20000.00 |   80000.00   |
+|    4    | Anjali    | Mobile    |    3     | 20000.00 |   60000.00   |
+|    5    | Raj       | Laptop    |    2     | 50000.00 |  100000.00   |
++---------+-----------+-----------+----------+----------+--------------+
+
+
+SHOW TRIGGERS;
+
++------------------+--------+-----------+
+| Trigger          | Event  | Table     |
++------------------+--------+-----------+
+| trg_insert       | INSERT | employees |
+| trg_update       | UPDATE | employees |
+| trg_delete       | DELETE | employees |
+| trg_salary_check | INSERT | employees |
++------------------+--------+-----------+
+
+SHOW PROCEDURE STATUS WHERE Db = DATABASE();
+
++----------+------------------------------+-----------+
+| Db       | Name                         | Type      |
++----------+------------------------------+-----------+
+| company  | increase_salary              | PROCEDURE |
+| company  | increase_it_salary_condition | PROCEDURE |
++----------+------------------------------+-----------+
+
+SHOW FUNCTION STATUS WHERE Db = DATABASE();
+
++----------+----------------+----------+
+| Db       | Name           | Type     |
++----------+----------------+----------+
+| company  | get_avg_salary | FUNCTION |
++----------+----------------+----------+
+
+SELECT COUNT(*) AS total_employees
+FROM employees;
+
++-----------------+
+| total_employees |
++-----------------+
+|        5        |
++-----------------+
+
+SELECT department, COUNT(*) AS total_employees
+FROM employees
+GROUP BY department;
+
++------------+-----------------+
+| department | total_employees |
++------------+-----------------+
+| IT         |        4        |
+| HR         |        1        |
++------------+-----------------+
+
+SELECT MAX(salary) AS highest_salary
+FROM employees;
+
++----------------+
+| highest_salary |
++----------------+
+|    49500.00    |
++----------------+
+
+SELECT MIN(salary) AS lowest_salary
+FROM employees;
+
++---------------+
+| lowest_salary |
++---------------+
+|   25000.00    |
++---------------+
+
+SELECT * FROM employees
+WHERE salary > 35000;
+
+SELECT action_type, COUNT(*) AS total_actions
+FROM employee_audit
+GROUP BY action_type;
+
++-------------+---------------+
+| action_type | total_actions |
++-------------+---------------+
+| INSERT      |       1       |
+| UPDATE      |       4       |
+| DELETE      |       1       |
++-------------+---------------+
+
+DROP TRIGGER trg_salary_check;
+
+Query OK, 0 rows affected
+

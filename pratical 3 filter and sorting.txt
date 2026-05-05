@@ -1,0 +1,498 @@
+Microsoft Windows [Version 10.0.26200.7705]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\AIDS>mysql -u root -p
+Enter password: *****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 9
+Server version: 9.3.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+CREATE DATABASE StudentCourseDB;
+USE StudentCourseDB;
+
+Query OK, 1 row affected
+Database changed
+
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Age INT,
+    CourseID INT
+);
+
+Query OK, 0 rows affected
+
+CREATE TABLE Courses (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50),
+    Credits INT,
+    Instructor VARCHAR(50)
+);
+
+Query OK, 0 rows affected
+
+INSERT INTO Courses VALUES
+(101, 'Database Systems', 4, 'Dr. Sharma'),
+(102, 'Computer Networks', 3, 'Dr. Patel'),
+(103, 'Operating Systems', 4, 'Dr. Khan');
+
+Query OK, 3 rows affected
+
+INSERT INTO Students VALUES
+(1, 'Amit', 20, 101),
+(2, 'Priya', 22, 102),
+(3, 'Rahul', 19, 101),
+(4, 'Sneha', 21, 103),
+(5, 'Vikas', 23, 102);
+
+Query OK, 5 rows affected
+
+SELECT * FROM Courses;
+
++----------+--------------------+---------+------------+
+| CourseID | CourseName         | Credits | Instructor |
++----------+--------------------+---------+------------+
+| 101      | Database Systems   | 4       | Dr. Sharma |
+| 102      | Computer Networks  | 3       | Dr. Patel  |
+| 103      | Operating Systems  | 4       | Dr. Khan   |
++----------+--------------------+---------+------------+
+3 rows in set
+
+SELECT * FROM Students;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 1         | Amit   | 20  | 101      |
+| 2         | Priya  | 22  | 102      |
+| 3         | Rahul  | 19  | 101      |
+| 4         | Sneha  | 21  | 103      |
+| 5         | Vikas  | 23  | 102      |
++-----------+--------+-----+----------+
+5 rows in set
+
+SELECT * FROM Students
+WHERE Age > 21;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 2         | Priya  | 22  | 102      |
+| 5         | Vikas  | 23  | 102      |
++-----------+--------+-----+----------+
+2 rows in set
+
+SELECT *
+FROM Students
+WHERE CourseID = 102
+AND Age > 21;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 2         | Priya  | 22  | 102      |
+| 5         | Vikas  | 23  | 102      |
++-----------+--------+-----+----------+
+2 rows in set
+
+SELECT *
+FROM Students
+WHERE CourseID = 101
+OR CourseID = 103; 
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 1         | Amit   | 20  | 101      |
+| 3         | Rahul  | 19  | 101      |
+| 4         | Sneha  | 21  | 103      |
+| 6         | Kiran  | NULL| 101      |
++-----------+--------+-----+----------+
+4 rows in set
+
+SELECT *
+FROM Students
+WHERE NOT CourseID = 101;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 2         | Priya  | 22  | 102      |
+| 4         | Sneha  | 21  | 103      |
+| 5         | Vikas  | 23  | 102      |
++-----------+--------+-----+----------+
+3 rows in set
+
+SELECT *
+FROM Students
+WHERE Age BETWEEN 20 AND 22;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 1         | Amit   | 20  | 101      |
+| 2         | Priya  | 22  | 102      |
+| 4         | Sneha  | 21  | 103      |
++-----------+--------+-----+----------+
+3 rows in set
+
+SELECT *
+FROM Students
+WHERE CourseID IN (101, 102);
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 1         | Amit   | 20  | 101      |
+| 2         | Priya  | 22  | 102      |
+| 3         | Rahul  | 19  | 101      |
+| 5         | Vikas  | 23  | 102      |
+| 6         | Kiran  | NULL| 101      |
++-----------+--------+-----+----------+
+5 rows in set
+
+SELECT *
+FROM Students
+WHERE Name LIKE 'P%';
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 2         | Priya  | 22  | 102      |
++-----------+--------+-----+----------+
+1 row in set
+
+SELECT *
+FROM Students
+WHERE Age IS NULL;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 6         | Kiran  | NULL| 101      |
++-----------+--------+-----+----------+
+1 row in set
+
+SELECT *
+FROM Students
+WHERE Age IS NOT NULL;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 1         | Amit   | 20  | 101      |
+| 2         | Priya  | 22  | 102      |
+| 3         | Rahul  | 19  | 101      |
+| 4         | Sneha  | 21  | 103      |
+| 5         | Vikas  | 23  | 102      |
++-----------+--------+-----+----------+
+5 rows in set
+
+SELECT CourseID, COUNT(StudentID) AS TotalStudents
+FROM Students
+GROUP BY CourseID
+HAVING COUNT(StudentID) > 1;
+
++----------+---------------+
+| CourseID | TotalStudents |
++----------+---------------+
+| 101      | 3             |
+| 102      | 2             |
++----------+---------------+
+2 rows in set
+
+
+SELECT * FROM Courses
+WHERE Instructor = 'Dr. Patel';
+
++----------+-------------------+---------+------------+
+| CourseID | CourseName        | Credits | Instructor |
++----------+-------------------+---------+------------+
+| 102      | Computer Networks | 3       | Dr. Patel  |
++----------+-------------------+---------+------------+
+1 row in set
+
+SELECT * FROM Students
+ORDER BY Name ASC;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 1         | Amit   | 20  | 101      |
+| 2         | Priya  | 22  | 102      |
+| 3         | Rahul  | 19  | 101      |
+| 4         | Sneha  | 21  | 103      |
+| 5         | Vikas  | 23  | 102      |
++-----------+--------+-----+----------+
+5 rows in set
+
+SELECT * FROM Courses
+ORDER BY Credits DESC;
+
++----------+--------------------+---------+------------+
+| CourseID | CourseName         | Credits | Instructor |
++----------+--------------------+---------+------------+
+| 101      | Database Systems   | 4       | Dr. Sharma |
+| 103      | Operating Systems  | 4       | Dr. Khan   |
+| 102      | Computer Networks  | 3       | Dr. Patel  |
++----------+--------------------+---------+------------+
+3 rows in set
+
+SELECT * FROM Students
+ORDER BY CourseID ASC, Name ASC;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 1         | Amit   | 20  | 101      |
+| 6         | Kiran  | NULL| 101      |
+| 3         | Rahul  | 19  | 101      |
+| 2         | Priya  | 22  | 102      |
+| 5         | Vikas  | 23  | 102      |
+| 4         | Sneha  | 21  | 103      |
++-----------+--------+-----+----------+
+6 rows in set
+
+SELECT * FROM Students
+ORDER BY 3 ASC;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 3         | Rahul  | 19  | 101      |
+| 1         | Amit   | 20  | 101      |
+| 4         | Sneha  | 21  | 103      |
+| 2         | Priya  | 22  | 102      |
+| 5         | Vikas  | 23  | 102      |
+| 6         | Kiran  | NULL| 101      |
++-----------+--------+-----+----------+
+6 rows in set
+
+SELECT * FROM Students
+ORDER BY Age ASC;
+
++-----------+--------+-----+----------+
+| StudentID | Name   | Age | CourseID |
++-----------+--------+-----+----------+
+| 3         | Rahul  | 19  | 101      |
+| 1         | Amit   | 20  | 101      |
+| 4         | Sneha  | 21  | 103      |
+| 2         | Priya  | 22  | 102      |
+| 5         | Vikas  | 23  | 102      |
+| 6         | Kiran  | NULL| 101      |
++-----------+--------+-----+----------+
+6 rows in set
+
+SELECT CourseID, COUNT(StudentID) AS TotalStudents
+FROM Students
+GROUP BY CourseID
+ORDER BY TotalStudents DESC;
+
++----------+---------------+
+| CourseID | TotalStudents |
++----------+---------------+
+| 101      | 3             |
+| 102      | 2             |
+| 103      | 1             |
++----------+---------------+
+3 rows in set
+
+
+
+SELECT CourseID, COUNT(StudentID) AS TotalStudents
+FROM Students
+GROUP BY CourseID;
+
++----------+---------------+
+| CourseID | TotalStudents |
++----------+---------------+
+| 101      | 2             |
+| 102      | 2             |
+| 103      | 1             |
++----------+---------------+
+3 rows in set
+
+SELECT AVG(Age) AS AverageAge
+FROM Students;
+
++------------+
+| AverageAge |
++------------+
+| 21.0       |
++------------+
+1 row in set
+
+SELECT Name, Age
+FROM Students
+WHERE Age > (
+    SELECT AVG(Age)
+    FROM Students
+);
+
++--------+-----+
+| Name   | Age |
++--------+-----+
+| Priya  | 22  |
+| Vikas  | 23  |
++--------+-----+
+2 rows in set
+
+SELECT Name
+FROM Students
+WHERE CourseID = (
+    SELECT CourseID
+    FROM Courses
+    WHERE Credits = (
+        SELECT MAX(Credits)
+        FROM Courses
+    )
+);
+
++--------+
+| Name   |
++--------+
+| Amit   |
+| Rahul  |
+| Sneha  |
++--------+
+3 rows in set
+
+SELECT Name, CourseID, Age
+FROM Students
+WHERE (CourseID, Age) IN (
+    SELECT CourseID, MAX(Age)
+    FROM Students
+    GROUP BY CourseID
+);
+
++--------+----------+-----+
+| Name   | CourseID | Age |
++--------+----------+-----+
+| Amit   | 101      | 20  |
+| Vikas  | 102      | 23  |
+| Sneha  | 103      | 21  |
++--------+----------+-----+
+3 rows in set
+
+SELECT Name, Age, CourseID
+FROM Students s
+WHERE Age > (
+    SELECT AVG(Age)
+    FROM Students
+    WHERE CourseID = s.CourseID
+);
+
++--------+-----+----------+
+| Name   | Age | CourseID |
++--------+-----+----------+
+| Vikas  | 23  | 102      |
++--------+-----+----------+
+1 row in set
+
+SELECT Name, Age
+FROM Students
+WHERE Age > (
+    SELECT AVG(Age)
+    FROM Students
+);
+
++--------+-----+
+| Name   | Age |
++--------+-----+
+| Priya  | 22  |
+| Vikas  | 23  |
++--------+-----+
+2 rows in set
+
+SELECT Name,
+       Age,
+       (SELECT AVG(Age) FROM Students) AS AverageAge
+FROM Students;
+
++--------+-----+------------+
+| Name   | Age | AverageAge |
++--------+-----+------------+
+| Amit   | 20  | 21.0       |
+| Priya  | 22  | 21.0       |
+| Rahul  | 19  | 21.0       |
+| Sneha  | 21  | 21.0       |
+| Vikas  | 23  | 21.0       |
++--------+-----+------------+
+5 rows in set
+
+SELECT Name
+FROM Students
+WHERE CourseID IN (
+    SELECT CourseID
+    FROM Courses
+    WHERE Instructor = 'Dr. Patel'
+);
+
++--------+
+| Name   |
++--------+
+| Priya  |
+| Vikas  |
++--------+
+2 rows in set
+
+SELECT Name, Age
+FROM Students
+WHERE Age > ANY (
+    SELECT Age
+    FROM Students
+    WHERE CourseID = 101
+);
+
++--------+-----+
+| Name   | Age |
++--------+-----+
+| Priya  | 22  |
+| Sneha  | 21  |
+| Vikas  | 23  |
++--------+-----+
+3 rows in set
+
+SELECT Name, Age
+FROM Students
+WHERE Age > ALL (
+    SELECT Age
+    FROM Students
+    WHERE CourseID = 101
+);
+
++--------+-----+
+| Name   | Age |
++--------+-----+
+| Priya  | 22  |
+| Vikas  | 23  |
++--------+-----+
+2 rows in set
+
+SELECT Name
+FROM Students s
+WHERE EXISTS (
+    SELECT *
+    FROM Courses c
+    WHERE c.CourseID = s.CourseID
+);
+
++--------+
+| Name   |
++--------+
+| Amit   |
+| Priya  |
+| Rahul  |
+| Sneha  |
+| Vikas  |
++--------+
+5 rows in set
+
+

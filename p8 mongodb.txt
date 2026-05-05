@@ -1,0 +1,71 @@
+1. Install Mongo DB 
+
+
+Step 1: Download MongoDB 
+ Go to  https://www.mongodb.com/try/download/community  
+ Select:  
+o Version: Latest  
+o OS: Windows  
+o Package: MSI  
+ Click Download  
+Step 2: Install MongoDB 
+ Open downloaded .msi file  
+ Click Next → Next → Complete Installation  
+ ✔Tick Install MongoDB as a Service  
+ ✔Tick Install MongoDB Compass (GUI tool)  
+Finish installation
+
+ 
+2. Verify Installation 
+Open Command Prompt and type: 
+mongod --version 
+If version appears → installation successful 
+
+ 
+3. Start MongoDB Server 
+Option 1 (Auto Service) 
+ MongoDB runs automatically as a service  
+Option 2 (Manual) 
+mongod 
+
+
+4. Open MongoDB Shell 
+ Download Link- https://www.mongodb.com/try/download/shell 
+Run: 
+mongosh 
+You will see MongoDB shell prompt: 
+test> 
+
+
+5. Run Your Code (Execution) 
+Step 1: Create Database 
+use userDB 
+Step 2: Create Collection & Insert Data 
+db.users.insertMany([ 
+{ name: "Amit", age: 22, city: "Mumbai", sales: 5000 }, 
+{ name: "Neha", age: 25, city: "Pune", sales: 7000 }, 
+{ name: "Rahul", age: 28, city: "Mumbai", sales: 6000 }, 
+{ name: "Sneha", age: 24, city: "Nashik", sales: 8000 } 
+]) 
+
+
+Step 3: Check Data 
+db.users.find() 
+
+
+Step 4: Run CRUD Operations 
+db.users.insertOne({ name: "Kiran", age: 26, city: "Delhi", sales: 9000 }) 
+db.users.updateOne({ name: "Amit" }, { $set: { sales: 5500 } }) 
+db.users.deleteOne({ name: "Kiran" }) 
+Step 5: Run Aggregation 
+db.users.aggregate([ 
+{ $group: { _id: null, totalSales: { $sum: "$sales" } } } 
+]) 
+
+
+Step 6: Create Index 
+db.users.createIndex({ name: 1 }) 
+
+
+Step 7: Check Performance 
+db.users.find({ name: "Amit" }).explain("executionStats")

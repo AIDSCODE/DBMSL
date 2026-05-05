@@ -1,0 +1,69 @@
+-- Create Database
+CREATE DATABASE employeemanagementsystem;
+USE employeemanagementsystem;
+
+--------------------------------------------------
+
+-- Create Employee Table
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(100),
+    department VARCHAR(50),
+    salary INT
+);
+
+--------------------------------------------------
+
+-- Insert Sample Data
+INSERT INTO Employee VALUES (1, 'Amit', 'IT', 50000);
+INSERT INTO Employee VALUES (2, 'Priya', 'HR', 40000);
+INSERT INTO Employee VALUES (3, 'Rahul', 'IT', 45000);
+INSERT INTO Employee VALUES (4, 'Neha', 'Finance', 42000);
+
+--------------------------------------------------
+
+-- Cursor Procedure for Salary Increment (10% for IT department)
+DELIMITER //
+
+CREATE PROCEDURE Update_IT_Salary()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_id INT;
+    DECLARE v_salary INT;
+
+    -- Cursor Declaration
+    DECLARE cur CURSOR FOR
+        SELECT emp_id, salary FROM Employee WHERE department = 'IT';
+
+    -- Handler for end of cursor
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN cur;
+
+    read_loop: LOOP
+        FETCH cur INTO v_id, v_salary;
+
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        UPDATE Employee
+        SET salary = v_salary + (v_salary * 0.10)
+        WHERE emp_id = v_id;
+
+    END LOOP;
+
+    CLOSE cur;
+END //
+
+DELIMITER ;
+
+--------------------------------------------------
+
+-- Execute Procedure
+CALL Update_IT_Salary();
+
+--------------------------------------------------
+
+-- View Updated Data
+SELECT * FROM Employee;

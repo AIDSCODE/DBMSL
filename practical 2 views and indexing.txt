@@ -1,0 +1,311 @@
+Practical No 2
+
+Microsoft Windows [Version 10.0.26200.7623]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\AIDS>mysql --version
+mysql  Ver 9.3.0 for Win64 on x86_64 (MySQL Community Server - GPL)
+
+C:\Users\AIDS>mysql -u root -p
+Enter password: *****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 12
+Server version: 9.3.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+
+-----------------------------
+CREATE DATABASE
+-----------------------------
+
+mysql> create database studmanagementsystem;
+Query OK, 1 row affected
+
+mysql> use studmanagementsystem;
+Database changed
+
+
+-----------------------------
+CREATE TABLES
+-----------------------------
+
+CREATE TABLE – STUDENTS:
+
+mysql> create table students(
+    -> stud_ID int primary key,
+    -> name varchar(100),
+    -> age int
+    -> );
+Query OK, 0 rows affected
+
+
+CREATE TABLE – INSTRUCTORS:
+
+mysql> create table instructors(
+    -> instructor_ID int primary key,
+    -> instructor_name varchar(100),
+    -> department varchar(100)
+    -> );
+Query OK, 0 rows affected
+
+
+CREATE TABLE – COURSE:
+
+mysql> create table course(
+    -> course_ID int primary key,
+    -> course_name varchar(100),
+    -> instructor_ID int,
+    -> foreign key(instructor_ID)
+    -> references instructors(instructor_ID)
+    -> );
+Query OK, 0 rows affected
+
+
+CREATE TABLE – ENROLLMENT:
+
+mysql> create table enrollment(
+    -> enroll_ID int primary key,
+    -> stud_ID int,
+    -> course_ID int,
+    -> foreign key(stud_ID) references students(stud_ID),
+    -> foreign key(course_ID) references course(course_ID)
+    -> );
+Query OK, 0 rows affected
+
+
+-----------------------------
+INSERT DATA
+-----------------------------
+
+INSERT INTO STUDENTS:
+
+mysql> insert into students(stud_ID,name,age)
+    -> values
+    -> (1,'Anjali',19),
+    -> (2,'Sanika',20),
+    -> (3,'Ojasvi',19),
+    -> (4,'Tanvi',19),
+    -> (5,'Tanishka',19),
+    -> (6,'Tanuja',18),
+    -> (7,'Bhavana',19),
+    -> (8,'Rutuja',20);
+Query OK, 8 rows affected
+
+
+SELECT STUDENTS:
+
+mysql> select * from students;
++---------+----------+------+
+| stud_ID | name     | age  |
++---------+----------+------+
+|       1 | Anjali   |   19 |
+|       2 | Sanika   |   20 |
+|       3 | Ojasvi   |   19 |
+|       4 | Tanvi    |   19 |
+|       5 | Tanishka |   19 |
+|       6 | Tanuja   |   18 |
+|       7 | Bhavana  |   19 |
+|       8 | Rutuja   |   20 |
++---------+----------+------+
+8 rows in set
+
+
+INSERT INTO INSTRUCTORS:
+
+mysql> insert into instructors values
+    -> (1, 'Dr. Sharma', 'Computer Science'),
+    -> (2, 'Prof. Mehta', 'Mathematics'),
+    -> (3, 'Dr. Kulkarni', 'Physics'),
+    -> (4, 'Prof. Iyer', 'Chemistry'),
+    -> (5, 'Dr. Joshi', 'English');
+Query OK, 5 rows affected
+
+
+INSERT INTO COURSE:
+
+mysql> insert into course values
+    -> (101, 'Database Systems', 1),
+    -> (102, 'Calculus', 2),
+    -> (303, 'Physics I', 3),
+    -> (404, 'Organic Chemistry', 4),
+    -> (505, 'English Literature', 5);
+Query OK, 5 rows affected
+
+
+INSERT INTO ENROLLMENT:
+
+mysql> insert into enrollment values
+    -> (1,1,101),
+    -> (2,1,102),
+    -> (3,2,101),
+    -> (4,2,303),
+    -> (5,3,102),
+    -> (6,4,404),
+    -> (7,5,101),
+    -> (8,6,505),
+    -> (9,7,303),
+    -> (10,8,102);
+Query OK, 10 rows affected
+
+
+-----------------------------
+VIEWS OPERATIONS
+-----------------------------
+
+CREATE VIEW – STUDENTS:
+
+mysql> create view students_view as
+    -> select stud_ID, name, age from students;
+Query OK, 0 rows affected
+
+
+SELECT VIEW:
+
+mysql> select * from students_view;
++---------+----------+------+
+| stud_ID | name     | age  |
++---------+----------+------+
+|       1 | Anjali   |   19 |
+|       2 | Sanika   |   20 |
+|       3 | Ojasvi   |   19 |
+|       4 | Tanvi    |   19 |
+|       5 | Tanishka |   19 |
+|       6 | Tanuja   |   18 |
+|       7 | Bhavana  |   19 |
+|       8 | Rutuja   |   20 |
++---------+----------+------+
+8 rows in set
+
+
+CREATE VIEW – COURSE + INSTRUCTOR:
+
+mysql> create view course_view as
+    -> select c.course_ID, c.course_name, i.instructor_name
+    -> from course c
+    -> join instructors i
+    -> on c.instructor_ID = i.instructor_ID;
+Query OK, 0 rows affected
+
+
+SELECT COURSE VIEW:
+
+mysql> select * from course_view;
++-----------+--------------------+-----------------+
+| course_ID | course_name        | instructor_name |
++-----------+--------------------+-----------------+
+|       101 | Database Systems   | Dr. Sharma      |
+|       102 | Calculus           | Prof. Mehta     |
+|       303 | Physics I          | Dr. Kulkarni    |
+|       404 | Organic Chemistry  | Prof. Iyer      |
+|       505 | English Literature | Dr. Joshi       |
++-----------+--------------------+-----------------+
+5 rows in set
+
+
+CREATE VIEW – ENROLLMENT REPORT:
+
+mysql> create view enrollment_view as
+    -> select s.name, c.course_name
+    -> from enrollment e
+    -> join students s on e.stud_ID=s.stud_ID
+    -> join course c on e.course_ID=c.course_ID;
+Query OK, 0 rows affected
+
+
+SELECT ENROLLMENT VIEW:
+
+mysql> select * from enrollment_view;
++----------+--------------------+
+| name     | course_name        |
++----------+--------------------+
+| Anjali   | Database Systems   |
+| Anjali   | Calculus           |
+| Sanika   | Database Systems   |
+| Sanika   | Physics I          |
+| Ojasvi   | Calculus           |
+| Tanvi    | Organic Chemistry  |
+| Tanishka | Database Systems   |
+| Tanuja   | English Literature |
+| Bhavana  | Physics I          |
+| Rutuja   | Calculus           |
++----------+--------------------+
+10 rows in set
+
+
+UPDATE USING VIEW:
+
+mysql> update students_view
+    -> set age=21
+    -> where stud_ID=2;
+Query OK, 1 row affected
+
+
+DELETE USING VIEW:
+
+mysql> delete from students_view
+    -> where stud_ID=8;
+Query OK, 1 row affected
+
+
+-----------------------------
+INDEX OPERATIONS
+-----------------------------
+
+CREATE INDEX:
+
+mysql> create index idx_name on students(name);
+Query OK, 0 rows affected
+
+
+mysql> create index idx_course on course(course_name);
+Query OK, 0 rows affected
+
+
+SHOW INDEX:
+
+mysql> show index from students;
++----------+------------+----------+-------------+
+| Table    | Non_unique | Key_name | Column_name |
++----------+------------+----------+-------------+
+| students |          1 | idx_name | name        |
++----------+------------+----------+-------------+
+
+
+-----------------------------
+QUERY OPTIMIZATION
+-----------------------------
+
+SELECT USING INDEX:
+
+mysql> select * from students where name='Anjali';
++---------+--------+------+
+| stud_ID | name   | age  |
++---------+--------+------+
+|       1 | Anjali |   19 |
++---------+--------+------+
+1 row in set
+
+
+EXPLAIN QUERY:
+
+mysql> explain select * from students where name='Anjali';
++------+-------------+----------+------+---------------+----------+
+| id   | select_type | table    | type | possible_keys | key      |
++------+-------------+----------+------+---------------+----------+
+|    1 | SIMPLE      | students | ref  | idx_name      | idx_name |
++------+-------------+----------+------+---------------+----------+
+
+
+-----------------------------
+DROP VIEW
+-----------------------------
+
+mysql> drop view students_view;
+Query OK, 0 rows affected

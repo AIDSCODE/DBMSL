@@ -1,0 +1,100 @@
+-- Create Database
+CREATE DATABASE collegedb;
+USE collegedb;
+
+--------------------------------------------------
+
+-- Create Student Table
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100),
+    Email VARCHAR(100) UNIQUE,
+    Age INT,
+    Address VARCHAR(255)
+);
+
+--------------------------------------------------
+
+-- Create Instructor Table
+CREATE TABLE Instructor (
+    InstructorID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100),
+    Email VARCHAR(100) UNIQUE,
+    Department VARCHAR(100)
+);
+
+--------------------------------------------------
+
+-- Create Course Table
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY AUTO_INCREMENT,
+    CourseName VARCHAR(100),
+    Credits INT,
+    InstructorID INT,
+    FOREIGN KEY (InstructorID) REFERENCES Instructor(InstructorID)
+);
+
+--------------------------------------------------
+
+-- Create Enrollment Table (Relationship Table)
+CREATE TABLE Enrollment (
+    EnrollmentID INT PRIMARY KEY AUTO_INCREMENT,
+    StudentID INT,
+    CourseID INT,
+    EnrollmentDate DATE,
+    FOREIGN KEY (StudentID) REFERENCES Student(StudentID),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+);
+
+--------------------------------------------------
+
+-- Insert Data into Instructor
+INSERT INTO Instructor (Name, Email, Department) VALUES
+('Dr. Sharma', 'sharma@gmail.com', 'Computer Science'),
+('Dr. Patil', 'patil@gmail.com', 'IT'),
+('Dr. Mehta', 'mehta@gmail.com', 'Electronics');
+
+--------------------------------------------------
+
+-- Insert Data into Student
+INSERT INTO Student (Name, Email, Age, Address) VALUES
+('Rahul', 'rahul@gmail.com', 20, 'Pune'),
+('Sneha', 'sneha@gmail.com', 21, 'Mumbai'),
+('Amit', 'amit@gmail.com', 22, 'Nashik');
+
+--------------------------------------------------
+
+-- Insert Data into Course
+INSERT INTO Course (CourseName, Credits, InstructorID) VALUES
+('Database Systems', 4, 1),
+('Operating System', 3, 2),
+('Data Structures', 4, 1);
+
+--------------------------------------------------
+
+-- Insert Data into Enrollment
+INSERT INTO Enrollment (StudentID, CourseID, EnrollmentDate) VALUES
+(1, 1, '2026-05-01'),
+(1, 2, '2026-05-02'),
+(2, 1, '2026-05-03'),
+(3, 3, '2026-05-04');
+
+--------------------------------------------------
+
+-- Display All Tables Data
+SELECT * FROM Student;
+SELECT * FROM Instructor;
+SELECT * FROM Course;
+SELECT * FROM Enrollment;
+
+--------------------------------------------------
+
+-- Relationship Query (JOIN)
+SELECT s.Name AS Student_Name,
+       c.CourseName,
+       i.Name AS Instructor_Name,
+       e.EnrollmentDate
+FROM Enrollment e
+JOIN Student s ON e.StudentID = s.StudentID
+JOIN Course c ON e.CourseID = c.CourseID
+JOIN Instructor i ON c.InstructorID = i.InstructorID;

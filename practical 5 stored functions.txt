@@ -1,0 +1,131 @@
+-- Create Database
+CREATE DATABASE salesmanagementsystem;
+USE salesmanagementsystem;
+
+-- Create Table
+CREATE TABLE Sales (
+    sale_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    quantity INT,
+    price INT
+);
+
+-- Insert Data
+INSERT INTO Sales VALUES (1, 'Laptop', 2, 50000);
+INSERT INTO Sales VALUES (2, 'Mobile', 5, 20000);
+
+-- View Data
+SELECT * FROM Sales;
+
+--------------------------------------------------
+
+-- Function: Total Sales
+DELIMITER //
+
+CREATE FUNCTION Get_Total_Sales()
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE total INT;
+
+    SELECT SUM(quantity * price)
+    INTO total
+    FROM Sales;
+
+    RETURN total;
+END //
+
+DELIMITER ;
+
+SELECT Get_Total_Sales() AS total_sales;
+
+--------------------------------------------------
+
+-- Function: Total Price
+DELIMITER //
+
+CREATE FUNCTION Get_Total_Price()
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE total INT;
+
+    SELECT SUM(price)
+    INTO total
+    FROM Sales;
+
+    RETURN total;
+END //
+
+DELIMITER ;
+
+SELECT Get_Total_Price() AS total_price;
+
+--------------------------------------------------
+
+-- Function: Total Quantity
+DELIMITER //
+
+CREATE FUNCTION Get_Total_Quantity()
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE total INT;
+
+    SELECT SUM(quantity)
+    INTO total
+    FROM Sales;
+
+    RETURN total;
+END //
+
+DELIMITER ;
+
+SELECT Get_Total_Quantity() AS total_quantity;
+
+--------------------------------------------------
+
+-- Function: Count Products
+DELIMITER //
+
+CREATE FUNCTION Count_Products()
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE total INT;
+
+    SELECT COUNT(*)
+    INTO total
+    FROM Sales;
+
+    RETURN total;
+END //
+
+DELIMITER ;
+
+SELECT Count_Products() AS total_products;
+
+--------------------------------------------------
+
+-- Function: Product-wise Sales (single product input)
+DELIMITER //
+
+CREATE FUNCTION Product_Wise_Sales(p_name VARCHAR(100))
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE total INT;
+
+    SELECT SUM(quantity * price)
+    INTO total
+    FROM Sales
+    WHERE product_name = p_name;
+
+    RETURN total;
+END //
+
+DELIMITER ;
+
+-- Call with parameter
+SELECT Product_Wise_Sales('Laptop') AS laptop_sales;
+SELECT Product_Wise_Sales('Mobile') AS mobile_sales;

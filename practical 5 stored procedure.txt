@@ -1,0 +1,110 @@
+-- Create Database
+CREATE DATABASE salesmanagementsystem;
+USE salesmanagementsystem;
+
+-- Create Table
+CREATE TABLE Sales (
+    sale_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    quantity INT,
+    price INT
+);
+
+-- Insert Procedure
+DELIMITER //
+
+CREATE PROCEDURE Add_Sale(
+    IN p_sale_id INT,
+    IN p_product_name VARCHAR(100),
+    IN p_quantity INT,
+    IN p_price INT
+)
+BEGIN
+    INSERT INTO Sales
+    VALUES (p_sale_id, p_product_name, p_quantity, p_price);
+END //
+
+DELIMITER ;
+
+-- Insert Data
+CALL Add_Sale(1, 'Laptop', 2, 50000);
+CALL Add_Sale(2, 'Mobile', 5, 20000);
+
+-- View Data
+SELECT * FROM Sales;
+
+--------------------------------------------------
+
+-- Total Sales Procedure
+DELIMITER //
+
+CREATE PROCEDURE Get_Total_Sales()
+BEGIN
+    SELECT SUM(quantity * price) AS total_sales
+    FROM Sales;
+END //
+
+DELIMITER ;
+
+CALL Get_Total_Sales();
+
+--------------------------------------------------
+
+-- Total Price Procedure
+DELIMITER //
+
+CREATE PROCEDURE Get_Total_Price()
+BEGIN
+    SELECT SUM(price) AS total_price
+    FROM Sales;
+END //
+
+DELIMITER ;
+
+CALL Get_Total_Price();
+
+--------------------------------------------------
+
+-- Total Quantity Procedure
+DELIMITER //
+
+CREATE PROCEDURE Get_Total_Quantity()
+BEGIN
+    SELECT SUM(quantity) AS total_quantity
+    FROM Sales;
+END //
+
+DELIMITER ;
+
+CALL Get_Total_Quantity();
+
+--------------------------------------------------
+
+-- Count Products Procedure
+DELIMITER //
+
+CREATE PROCEDURE Count_Products()
+BEGIN
+    SELECT COUNT(*) AS total_products
+    FROM Sales;
+END //
+
+DELIMITER ;
+
+CALL Count_Products();
+
+--------------------------------------------------
+
+-- Product-wise Sales Procedure
+DELIMITER //
+
+CREATE PROCEDURE Product_Wise_Sales()
+BEGIN
+    SELECT product_name, SUM(quantity * price) AS total_sales
+    FROM Sales
+    GROUP BY product_name;
+END //
+
+DELIMITER ;
+
+CALL Product_Wise_Sales();
